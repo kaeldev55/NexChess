@@ -1,0 +1,4 @@
+[submodule "third_party/Stockfish"]
+	path = third_party/Stockfish
+	url = https://github.com/official-stockfish/Stockfish
+	shallow = true

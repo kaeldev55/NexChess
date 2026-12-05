@@ -43,7 +43,7 @@ private data class Capability(
 private val capabilities = listOf(
     Capability(R.string.capability_board, R.string.capability_board_detail, ready = true),
     Capability(R.string.capability_fen, R.string.capability_fen_detail, ready = true),
-    Capability(R.string.capability_engine, R.string.capability_engine_detail, ready = false),
+    Capability(R.string.capability_engine, R.string.capability_engine_detail, ready = true),
     Capability(R.string.capability_screenshot, R.string.capability_screenshot_detail, ready = false),
     Capability(R.string.capability_floating, R.string.capability_floating_detail, ready = false),
 )

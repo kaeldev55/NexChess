@@ -70,6 +70,7 @@ fun ChessBoard(
     targets: Set<Square> = emptySet(),
     highlighted: Set<Square> = emptySet(),
     checked: Square? = null,
+    arrows: List<BoardArrow> = emptyList(),
     onSquareClick: ((Square) -> Unit)? = null,
 ) {
     val ranks = if (flipped) 0..7 else 7 downTo 0
@@ -145,6 +146,11 @@ fun ChessBoard(
                             },
                     )
                 }
+            }
+
+            if (arrows.isNotEmpty()) {
+                // No input handling, so taps still reach the squares.
+                BoardArrows(arrows, flipped, Modifier.fillMaxSize().zIndex(2f))
             }
         }
     }

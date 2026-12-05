@@ -17,11 +17,13 @@ jobs:
   build:
     name: Build debug APK
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
 
     steps:
       - name: Check out
         uses: actions/checkout@v6
+        with:
+          submodules: true
 
       - name: Set up JDK 17
         uses: actions/setup-java@v5
@@ -32,9 +34,22 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
 
+      # Compiles Stockfish for all ABIs with the NDK as part of the build.
       - name: Assemble debug APK
         run: ./gradlew :app:assembleDebug --stacktrace 2>&1 | tee build.log
         shell: bash
+
+      - name: Check the packaged engine
+        shell: bash
+        run: |
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          unzip -l "$apk" > apk.txt
+          for entry in lib/arm64-v8a/libstockfish.so lib/arm64-v8a/libstockfish-dotprod.so \
+              lib/armeabi-v7a/libstockfish.so lib/x86_64/libstockfish.so \
+              assets/stockfish/nn- assets/licenses/GPL-3.0.txt; do
+            grep -q "$entry" apk.txt || { echo "::error::APK is missing $entry"; exit 1; }
+          done
+          echo "::notice title=APK::$(du -h "$apk" | cut -f1), contains Stockfish for 3 ABIs and the network"
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v6
@@ -43,23 +58,33 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
+      # A Stockfish for this machine, so unit tests can drive the real engine.
+      - name: Build Stockfish for tests
+        shell: bash
+        run: |
+          cp -r third_party/Stockfish "$RUNNER_TEMP/stockfish"
+          make -C "$RUNNER_TEMP/stockfish/src" -j"$(nproc)" build \
+            ARCH=x86-64-sse41-popcnt EXTRACXXFLAGS=-DNNUE_EMBEDDING_OFF
+          echo "STOCKFISH_PATH=$RUNNER_TEMP/stockfish/src/stockfish" >> "$GITHUB_ENV"
+          echo "STOCKFISH_NET=$(ls "$RUNNER_TEMP"/stockfish/src/nn-*.nnue)" >> "$GITHUB_ENV"
+
       - name: Unit tests and lint
-        run: ./gradlew :domain:test :app:testDebugUnitTest :app:lintDebug --continue --stacktrace 2>&1 | tee -a build.log
+        run: >-
+          ./gradlew :domain:test :engine:test :app:testDebugUnitTest :app:lintDebug
+          --continue --stacktrace 2>&1 | tee -a build.log
         shell: bash
 
-      - name: Upload UI screenshots
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: ui-screenshots
-          path: app/build/outputs/ui-screenshots/
-          if-no-files-found: warn
+      - name: Report engine performance
+        shell: bash
+        run: |
+          grep -ho 'first result.*' build.log | head -n 1 \
+            | sed 's/^/::notice title=Engine on the build machine::/' || true
 
       - name: Summarise failure
         if: failure()
         shell: bash
         run: |
-          grep -E -A4 ' FAILED$|^e: |: Error:|What went wrong|Lint found' build.log \
+          grep -E -A4 ' FAILED$|^e: |: Error:|What went wrong|Lint found|\*\*\*' build.log \
             | grep -v '^> Task' \
             | head -n 60 \
             | sed 's/%/%25/g' \
@@ -74,4 +99,69 @@ jobs:
           path: |
             app/build/reports/
             domain/build/reports/
+            engine/build/reports/
           if-no-files-found: ignore
+
+      - name: Upload UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: ui-screenshots
+          path: app/build/outputs/ui-screenshots/
+          if-no-files-found: warn
+
+  device:
+    name: Engine on Android ${{ matrix.api }} emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest supported release and a recent one.
+        api: [29, 35]
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v6
+        with:
+          submodules: true
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Enable hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Built before the emulator starts, so they do not compete for the CPU.
+      - name: Build test APKs
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace 2>&1 | tee build.log
+        shell: bash
+
+      - name: Run device tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          disk-size: 4096M
+          script: bash scripts/device-tests.sh
+
+      - name: Summarise failure
+        if: failure()
+        shell: bash
+        run: |
+          grep -E -A6 ' FAILED|Tests on .* failed|What went wrong|^e: ' build.log \
+            | grep -v '^> Task' \
+            | head -n 60 \
+            | sed 's/%/%25/g' \
+            | awk '{ printf "%s%%0A", $0 }' \
+            | sed 's/^/::error title=Device log::/' || true

@@ -1,6 +1,8 @@
 package com.nexchess.app
 
 import android.content.ClipboardManager
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -75,4 +77,31 @@ class AppSmokeTest {
         val clipboard = compose.activity.getSystemService(ClipboardManager::class.java)
         assertEquals(Position.START_FEN, clipboard.primaryClip?.getItemAt(0)?.text.toString())
     }
+
+    @Test
+    fun analysisLimitsCanBeChanged() {
+        openTab("settings")
+        compose.onNodeWithTag("multipv-value").performScrollTo()
+        val before = compose.onNodeWithTag("multipv-value").text().toInt()
+        compose.onNodeWithTag("multipv-less").performScrollTo().performClick()
+        compose.waitUntil(5_000) {
+            compose.onNodeWithTag("multipv-value").text() == (before - 1).toString()
+        }
+        // Settings outlive a test, so put the value back.
+        compose.onNodeWithTag("multipv-more").performClick()
+        compose.waitUntil(5_000) {
+            compose.onNodeWithTag("multipv-value").text() == before.toString()
+        }
+    }
+
+    @Test
+    fun licencesAreShown() {
+        openTab("settings")
+        compose.onNodeWithText("Open-source licences").performScrollTo().performClick()
+        compose.onNodeWithText("under the GNU General Public License", substring = true)
+            .assertExists()
+    }
+
+    private fun SemanticsNodeInteraction.text(): String =
+        fetchSemanticsNode().config[SemanticsProperties.Text].joinToString { it.text }
 }

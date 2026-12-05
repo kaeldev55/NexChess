@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flow
 
-/** Placeholder binding until an engine is integrated. It never yields results. */
+/** An absent engine. It never yields results. */
 class NoEngine : ChessEngine {
     override val status: StateFlow<EngineStatus> =
         MutableStateFlow<EngineStatus>(EngineStatus.NotInstalled).asStateFlow()
@@ -14,4 +14,6 @@ class NoEngine : ChessEngine {
     override fun analyze(request: AnalysisRequest): Flow<AnalysisEvent> = flow {
         throw EngineUnavailableException("No chess engine is bundled with this build")
     }
+
+    override suspend fun shutdown() = Unit
 }

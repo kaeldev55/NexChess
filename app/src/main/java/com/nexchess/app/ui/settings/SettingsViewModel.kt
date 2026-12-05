@@ -6,6 +6,7 @@ import com.nexchess.domain.engine.ChessEngine
 import com.nexchess.domain.engine.EngineStatus
 import com.nexchess.domain.overlay.FloatingWindowController
 import com.nexchess.domain.overlay.FloatingWindowState
+import com.nexchess.domain.settings.AnalysisLimits
 import com.nexchess.domain.settings.SettingsRepository
 import com.nexchess.domain.settings.ThemeMode
 import com.nexchess.domain.settings.UserSettings
@@ -31,6 +32,14 @@ class SettingsViewModel(
 
     fun setShowCoordinates(show: Boolean) {
         viewModelScope.launch { repository.setShowCoordinates(show) }
+    }
+
+    fun setShowEngineArrows(show: Boolean) {
+        viewModelScope.launch { repository.setShowEngineArrows(show) }
+    }
+
+    fun setAnalysisLimits(limits: AnalysisLimits) {
+        viewModelScope.launch { repository.setAnalysisLimits(limits) }
     }
 
     fun setShowLegalMoves(show: Boolean) {

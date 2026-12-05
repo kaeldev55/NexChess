@@ -6,8 +6,10 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.nexchess.domain.settings.AnalysisLimits
 import com.nexchess.domain.settings.SettingsRepository
 import com.nexchess.domain.settings.ThemeMode
 import com.nexchess.domain.settings.UserSettings
@@ -31,6 +33,12 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
                     ?: defaults.themeMode,
                 showCoordinates = preferences[COORDINATES] ?: defaults.showCoordinates,
                 showLegalMoves = preferences[LEGAL_MOVES] ?: defaults.showLegalMoves,
+                showEngineArrows = preferences[ENGINE_ARROWS] ?: defaults.showEngineArrows,
+                analysis = AnalysisLimits(
+                    depth = preferences[DEPTH] ?: defaults.analysis.depth,
+                    multiPv = preferences[MULTI_PV] ?: defaults.analysis.multiPv,
+                    moveTimeSeconds = preferences[MOVE_TIME] ?: defaults.analysis.moveTimeSeconds,
+                ).coerced(),
             )
         }
 
@@ -46,9 +54,26 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
         context.settingsStore.edit { it[LEGAL_MOVES] = show }
     }
 
+    override suspend fun setShowEngineArrows(show: Boolean) {
+        context.settingsStore.edit { it[ENGINE_ARROWS] = show }
+    }
+
+    override suspend fun setAnalysisLimits(limits: AnalysisLimits) {
+        val valid = limits.coerced()
+        context.settingsStore.edit {
+            it[DEPTH] = valid.depth
+            it[MULTI_PV] = valid.multiPv
+            it[MOVE_TIME] = valid.moveTimeSeconds
+        }
+    }
+
     private companion object {
         val THEME = stringPreferencesKey("theme_mode")
         val COORDINATES = booleanPreferencesKey("show_coordinates")
         val LEGAL_MOVES = booleanPreferencesKey("show_legal_moves")
+        val ENGINE_ARROWS = booleanPreferencesKey("show_engine_arrows")
+        val DEPTH = intPreferencesKey("analysis_depth")
+        val MULTI_PV = intPreferencesKey("analysis_multi_pv")
+        val MOVE_TIME = intPreferencesKey("analysis_move_time_seconds")
     }
 }

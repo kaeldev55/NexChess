@@ -33,20 +33,25 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nexchess.app.R
 import com.nexchess.app.di.containerViewModel
+import com.nexchess.app.ui.analysis.analysisViewModel
 import com.nexchess.app.ui.components.BoardPage
 import com.nexchess.app.ui.components.ChessBoard
 import com.nexchess.app.ui.components.FenDialog
 import com.nexchess.app.ui.components.FenPanel
+import com.nexchess.app.ui.components.InfoRow
 import com.nexchess.app.ui.components.Panel
 import com.nexchess.app.ui.components.PieceArt
+import com.nexchess.app.ui.components.analysisArrows
 import com.nexchess.app.ui.components.labelRes
 import com.nexchess.app.ui.components.statusText
 import com.nexchess.app.ui.theme.NotationStyle
+import com.nexchess.domain.analysis.AnalysisState
 import com.nexchess.domain.chess.Fen
 import com.nexchess.domain.chess.Game
 import com.nexchess.domain.chess.Piece
 import com.nexchess.domain.chess.PieceColor
 import com.nexchess.domain.chess.PieceType
+import com.nexchess.domain.engine.ScoreText
 
 @Composable
 fun BoardRoute() {
@@ -56,6 +61,9 @@ fun BoardRoute() {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var showFenDialog by rememberSaveable { mutableStateOf(false) }
     val game = state.game
+    val analysisModel = analysisViewModel()
+    val analysisState by analysisModel.analysis.collectAsStateWithLifecycle()
+    val analysis = analysisState.forPosition(game.position)
 
     BoardPage(
         title = stringResource(R.string.nav_board),
@@ -70,6 +78,11 @@ fun BoardRoute() {
                 targets = if (state.settings.showLegalMoves) state.targets else emptySet(),
                 highlighted = game.lastMove?.let { setOf(it.from, it.to) }.orEmpty(),
                 checked = state.checkedSquare,
+                arrows = if (state.settings.showEngineArrows) {
+                    analysisArrows(analysis)
+                } else {
+                    emptyList()
+                },
                 onSquareClick = viewModel::onSquareClick,
             )
         },
@@ -94,6 +107,9 @@ fun BoardRoute() {
                 onClick = viewModel::reset,
                 modifier = Modifier.weight(1f),
             )
+        }
+        if (analysis.enabled) {
+            AnalysisStrip(analysis, game, onStop = analysisModel::stop)
         }
         Panel(title = stringResource(R.string.board_moves)) {
             Text(
@@ -140,6 +156,30 @@ private fun BoardAction(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(painterResource(icon), contentDescription = null, Modifier.size(20.dp))
             Text(stringResource(label), style = MaterialTheme.typography.labelMedium)
+        }
+    }
+}
+
+@Composable
+private fun AnalysisStrip(analysis: AnalysisState, game: Game, onStop: () -> Unit) {
+    Panel {
+        InfoRow(
+            label = stringResource(R.string.board_analysis_on),
+            supporting = analysis.lines.firstOrNull()?.let { line ->
+                stringResource(
+                    R.string.board_analysis_summary,
+                    ScoreText.format(line.variation.score, game.position.sideToMove),
+                    analysis.bestMoveSan ?: line.san.first(),
+                )
+            } ?: stringResource(
+                if (game.status.isOver) {
+                    R.string.analysis_game_over
+                } else {
+                    R.string.engine_starting
+                },
+            ),
+        ) {
+            TextButton(onClick = onStop) { Text(stringResource(R.string.analysis_stop_short)) }
         }
     }
 }

@@ -21,4 +21,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "NexChess"
-include(":app", ":domain")
+include(":app", ":domain", ":engine")

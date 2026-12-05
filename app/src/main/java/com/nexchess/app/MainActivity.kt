@@ -42,4 +42,13 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onStop() {
+        super.onStop()
+        // No searching in the background: it would drain the battery, and the
+        // engine's memory is better returned to the system.
+        if (!isChangingConfigurations) {
+            (application as NexChessApplication).container.analysisController.release()
+        }
+    }
 }

@@ -1,0 +1,39 @@
+Stockfish 19 by the Stockfish developers (see AUTHORS file)
+id name Stockfish 19
+id author the Stockfish developers (see AUTHORS file)
+
+option name Debug Log File type string default <empty>
+option name NumaPolicy type string default auto
+option name Threads type spin default 1 min 1 max 1024
+option name Hash type spin default 16 min 1 max 33554432
+option name Clear Hash type button
+option name Ponder type check default false
+option name MultiPV type spin default 1 min 1 max 256
+option name Skill Level type spin default 20 min 0 max 20
+option name Move Overhead type spin default 10 min 0 max 5000
+option name nodestime type spin default 0 min 0 max 10000
+option name UCI_Chess960 type check default false
+option name UCI_LimitStrength type check default false
+option name UCI_Elo type spin default 1320 min 1320 max 3190
+option name UCI_ShowWDL type check default false
+option name SyzygyPath type string default <empty>
+option name SyzygyProbeDepth type spin default 1 min 1 max 100
+option name Syzygy50MoveRule type check default true
+option name SyzygyProbeLimit type spin default 7 min 0 max 7
+option name EvalFile type string default nn-1a298aa575a0.nnue
+uciok
+info string Available processors: 0-1
+info string Using 1 thread
+info string NNUE evaluation using nn-1a298aa575a0.nnue (109MiB, (86896, 1024, 32, 32, 1))
+info string Network replica 1: Shared memory.
+info depth 1 seldepth 2 multipv 1 score cp -492 nodes 1 nps 1000 hashfull 0 tbhits 0 time 1 pv h8h7
+info depth 2 seldepth 4 multipv 1 score cp -559 nodes 7 nps 7000 hashfull 0 tbhits 0 time 1 pv h8h7 g1g7 h7h6
+info depth 3 seldepth 5 multipv 1 score cp -524 nodes 25 nps 25000 hashfull 0 tbhits 0 time 1 pv h8h7 g1a1 h7g8
+info depth 4 seldepth 6 multipv 1 score cp -595 nodes 53 nps 53000 hashfull 0 tbhits 0 time 1 pv h8h7 g1h1 h7g8 h1h3 g8f8
+info depth 5 seldepth 6 multipv 1 score cp -595 nodes 64 nps 64000 hashfull 0 tbhits 0 time 1 pv h8h7 g1h1 h7g8 h1h3 g8f8
+info depth 6 seldepth 7 multipv 1 score mate -3 nodes 121 nps 121000 hashfull 0 tbhits 0 time 1 pv h8h7 g1h1 h7g8 h1h3 g8f8 h3h8
+info depth 7 seldepth 7 multipv 1 score mate -3 nodes 232 nps 232000 hashfull 0 tbhits 0 time 1 pv h8h7 g1h1 h7g8 h1h3 g8f8 h3h8
+info depth 8 seldepth 7 multipv 1 score mate -3 nodes 350 nps 350000 hashfull 0 tbhits 0 time 1 pv h8h7 g1h1 h7g8 h1h3 g8f8 h3h8
+info depth 9 seldepth 7 multipv 1 score mate -3 nodes 439 nps 439000 hashfull 0 tbhits 0 time 1 pv h8h7 g1h1 h7g8 h1h3 g8f8 h3h8
+info depth 10 seldepth 7 multipv 1 score mate -3 nodes 521 nps 521000 hashfull 0 tbhits 0 time 1 pv h8h7 g1h1 h7g8 h1h3 g8f8 h3h8
+bestmove h8h7 ponder g1h1

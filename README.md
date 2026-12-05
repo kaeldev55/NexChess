@@ -4,8 +4,7 @@ A native Android chess analysis application, built with Kotlin and Jetpack Compo
 
 [![Android build](https://github.com/kaeldev55/NexChess/actions/workflows/android-build.yml/badge.svg)](https://github.com/kaeldev55/NexChess/actions/workflows/android-build.yml)
 
-**Current stage: Phase 0 (foundation).** There is no chess engine in the app yet, so it
-shows no evaluations, best moves or mate detection.
+**Current stage: Phase 1.** Stockfish 19 runs on the device, fully offline.
 
 ## What works now
 
@@ -18,11 +17,24 @@ shows no evaluations, best moves or mate detection.
 - Portrait and landscape layouts, with a side navigation rail in landscape
 - Home, Chessboard, Analysis, History and Settings screens
 
+- Offline Stockfish 19 analysis: best move, evaluation, depth, mate scores,
+  Multi-PV lines and arrows on the board, following the position as it changes
+- Settings for depth, number of lines and thinking time
+
 ## Not implemented yet
 
-Stockfish analysis, best and safe moves, move arrows, Multi-PV, mate search, threat
-detection, saved history, screenshot import and the floating window. The current game
-is held in memory and is lost when Android ends the app process.
+Safe move evaluation, threat detection, saved history, screenshot import and the
+floating window. The current game is held in memory and is lost when Android ends
+the app process.
+
+## Install and try the engine
+
+1. Download and install the APK (below). Allow roughly 250 MB of free space.
+2. Open **Analysis** and tap **Start analysis**. The first start copies the neural
+   network out of the APK, which takes a few seconds.
+3. To check mate detection, open **Board**, tap **Load FEN** and paste
+   `6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1`. The analysis should show `M1` and `Ra8#`.
+4. Turn on aeroplane mode to confirm it works offline. The app has no internet permission.
 
 ## Get the APK
 
@@ -36,27 +48,34 @@ Robolectric at several sizes. They help review layout but do not replace a devic
 
 ## Build locally
 
-Requires JDK 17+ and the Android SDK with platform 36.
+Requires JDK 17+, the Android SDK with platform 36, NDK 28.2.13676358, `make`, `bash`
+and `curl`, on Linux, macOS or WSL. The first build downloads the neural network.
 
 ```bash
+git clone --recurse-submodules https://github.com/kaeldev55/NexChess
 ./gradlew :app:assembleDebug                      # app/build/outputs/apk/debug/
-./gradlew :domain:test :app:testDebugUnitTest     # unit and smoke tests
-./gradlew :app:lintDebug
+./gradlew :domain:test :engine:test :app:testDebugUnitTest :app:lintDebug
+./gradlew :app:connectedDebugAndroidTest          # on a device or emulator
 ```
+
+The real-engine tests in `:engine` run when `STOCKFISH_PATH` and `STOCKFISH_NET`
+point to a Stockfish built for your machine and its network file.
 
 ## Architecture
 
-Clean Architecture with MVVM. Dependencies point inwards: `app` depends on `domain`,
-and `domain` is plain Kotlin that cannot import Android.
+Clean Architecture with MVVM. Dependencies point inwards: `app` depends on `engine` and
+`domain`, `engine` depends on `domain`, and `domain` is plain Kotlin that cannot import Android.
 
 ```
 domain/                       Pure Kotlin (JVM)
   chess/                      Position, FEN, legal moves, SAN, game status
   position/                   The game currently on the board
   engine/                     ChessEngine contract and analysis models
+  analysis/                   AnalysisController: search follows the board
   history/                    HistoryRepository contract
   overlay/                    FloatingWindowController contract
   settings/                   User settings contract
+engine/                       Pure Kotlin (JVM): UCI parsing and process lifecycle
 app/                          Android application
   data/                       Repository and controller implementations
   di/                         AppContainer (manual dependency injection)
@@ -69,17 +88,24 @@ app/                          Android application
 State flows one way: repositories expose `Flow`, ViewModels expose `StateFlow`, and
 Compose screens send events back.
 
-## Extension points
+## How the engine runs
 
-**Stockfish.** Implement `ChessEngine` in a new module (for example `:engine:stockfish`)
-holding the C++ sources, CMake setup and JNI bridge, then change the binding in
-`AppContainer`. `AnalysisViewModel` and the Analysis screen still need the search action
-and result rendering.
+`scripts/build-stockfish.sh` compiles the pinned Stockfish submodule with its own
+Makefile for `arm64-v8a` (plain and dot product), `armeabi-v7a` and `x86_64`. Each
+build is an executable packaged as `libstockfish*.so` and run as a child process
+that speaks UCI over pipes. A separate process, not JNI, so that an engine failure
+cannot crash the app. The neural network ships once in the assets.
+
+One process and one search exist at a time. A search ends at the depth or time
+limit, is cancelled when the position changes, and the engine is shut down when the
+app leaves the foreground. Threads are half the CPU cores, at most four.
+
+## Extension points
 
 **History.** Implement `HistoryRepository` with Room and add save operations to the contract.
 
 **Floating window.** Implement `FloatingWindowController` with a service that owns the
-overlay window and its permission. Phase 0 declares no permissions.
+overlay window and its permission. The app declares no permissions.
 
 ## Fair play
 
@@ -87,10 +113,9 @@ NexChess is for study, post-game review and other permitted analysis. Using engi
 during a live game against another person is cheating and breaks the rules of chess
 platforms. Features such as the floating window must be designed around this.
 
-## Licensing notes
+## Licence
 
-- Stockfish is licensed under GPL-3.0. Distributing an app that includes it requires
-  releasing the app's source under compatible terms. Decide this before integrating it.
-- No licence has been chosen for this repository yet.
-- Bundled fonts Manrope and JetBrains Mono use the SIL Open Font License; the texts are
-  in `app/src/main/assets/licenses/`.
+NexChess is licensed under the **GNU GPL, version 3** (`LICENSE`), as required for
+distributing Stockfish with it. Whoever receives an APK is entitled to its source.
+Third-party components are listed in `THIRD_PARTY.md`, and their notices are shown
+in the app under Settings.
