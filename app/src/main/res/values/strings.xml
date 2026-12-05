@@ -72,7 +72,7 @@
     <string name="eval_score">Score</string>
     <string name="eval_depth">Depth</string>
     <string name="eval_best_move">Best move</string>
-    <string name="eval_unavailable">%1: not available</string>
+    <string name="eval_unavailable">%1$s: not available</string>
     <string name="analysis_start">Start analysis</string>
     <string name="analysis_lines">Engine lines</string>
     <string name="analysis_no_lines">No lines. Results appear here only when a real engine produces them.</string>
