@@ -1,12 +1,20 @@
 package com.nexchess.app.ui.board
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -14,8 +22,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -23,12 +33,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nexchess.app.R
 import com.nexchess.app.di.containerViewModel
+import com.nexchess.app.ui.components.BoardPage
 import com.nexchess.app.ui.components.ChessBoard
 import com.nexchess.app.ui.components.FenDialog
 import com.nexchess.app.ui.components.FenPanel
 import com.nexchess.app.ui.components.Panel
 import com.nexchess.app.ui.components.PieceArt
-import com.nexchess.app.ui.components.ScreenColumn
 import com.nexchess.app.ui.components.labelRes
 import com.nexchess.app.ui.components.statusText
 import com.nexchess.app.ui.theme.NotationStyle
@@ -47,29 +57,43 @@ fun BoardRoute() {
     var showFenDialog by rememberSaveable { mutableStateOf(false) }
     val game = state.game
 
-    ScreenColumn(title = stringResource(R.string.nav_board), subtitle = statusText(game)) {
-        ChessBoard(
-            position = game.position,
-            flipped = state.flipped,
-            showCoordinates = state.settings.showCoordinates,
-            selected = state.selected,
-            targets = if (state.settings.showLegalMoves) state.targets else emptySet(),
-            highlighted = game.lastMove?.let { setOf(it.from, it.to) }.orEmpty(),
-            checked = state.checkedSquare,
-            onSquareClick = viewModel::onSquareClick,
-        )
+    BoardPage(
+        title = stringResource(R.string.nav_board),
+        subtitle = statusText(game),
+        board = { modifier ->
+            ChessBoard(
+                position = game.position,
+                modifier = modifier,
+                flipped = state.flipped,
+                showCoordinates = state.settings.showCoordinates,
+                selected = state.selected,
+                targets = if (state.settings.showLegalMoves) state.targets else emptySet(),
+                highlighted = game.lastMove?.let { setOf(it.from, it.to) }.orEmpty(),
+                checked = state.checkedSquare,
+                onSquareClick = viewModel::onSquareClick,
+            )
+        },
+    ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(
+            BoardAction(
+                icon = R.drawable.ic_undo,
+                label = R.string.board_undo,
                 onClick = viewModel::undo,
                 enabled = game.moves.isNotEmpty(),
                 modifier = Modifier.weight(1f),
-            ) { Text(stringResource(R.string.board_undo)) }
-            OutlinedButton(onClick = viewModel::flip, modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.board_flip))
-            }
-            OutlinedButton(onClick = viewModel::reset, modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.board_reset))
-            }
+            )
+            BoardAction(
+                icon = R.drawable.ic_flip,
+                label = R.string.board_flip,
+                onClick = viewModel::flip,
+                modifier = Modifier.weight(1f),
+            )
+            BoardAction(
+                icon = R.drawable.ic_reset,
+                label = R.string.board_reset,
+                onClick = viewModel::reset,
+                modifier = Modifier.weight(1f),
+            )
         }
         Panel(title = stringResource(R.string.board_moves)) {
             Text(
@@ -79,7 +103,7 @@ fun BoardRoute() {
                     moveText(game)
                 },
                 style = NotationStyle,
-                modifier = Modifier.testTag("move-list"),
+                modifier = Modifier.testTag("move-list").animateContentSize(),
             )
         }
         FenPanel(fen = Fen.format(game.position), onLoadClick = { showFenDialog = true })
@@ -95,6 +119,28 @@ fun BoardRoute() {
     }
     if (showFenDialog) {
         FenDialog(onLoad = viewModel::loadFen, onDismiss = { showFenDialog = false })
+    }
+}
+
+@Composable
+private fun BoardAction(
+    @DrawableRes icon: Int,
+    @StringRes label: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    FilledTonalButton(
+        onClick = onClick,
+        enabled = enabled,
+        shape = MaterialTheme.shapes.medium,
+        contentPadding = PaddingValues(vertical = 8.dp, horizontal = 4.dp),
+        modifier = modifier.heightIn(min = 56.dp),
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(painterResource(icon), contentDescription = null, Modifier.size(20.dp))
+            Text(stringResource(label), style = MaterialTheme.typography.labelMedium)
+        }
     }
 }
 

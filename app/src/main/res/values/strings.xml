@@ -11,12 +11,18 @@
     <string name="home_tagline">Chess analysis workbench</string>
     <string name="home_open_board">Open board</string>
     <string name="home_load_fen">Load FEN</string>
-    <string name="home_capabilities">Capabilities</string>
+    <string name="home_available">Available now</string>
+    <string name="home_planned">On the roadmap</string>
     <string name="capability_board">Board with legal move validation</string>
     <string name="capability_fen">FEN import and export</string>
     <string name="capability_engine">Stockfish analysis and Multi-PV</string>
     <string name="capability_screenshot">Screenshot position import</string>
     <string name="capability_floating">Floating review window</string>
+    <string name="capability_board_detail">Castling, en passant, promotion and draw rules</string>
+    <string name="capability_fen_detail">Validated import and one-tap copy</string>
+    <string name="capability_engine_detail">Evaluations and candidate lines</string>
+    <string name="capability_screenshot_detail">Read a position from an image</string>
+    <string name="capability_floating_detail">For permitted analysis and review</string>
     <string name="capability_ready">Ready</string>
     <string name="capability_planned">Planned</string>
 
@@ -41,6 +47,7 @@
     <string name="fen_title">Position (FEN)</string>
     <string name="fen_copy">Copy FEN</string>
     <string name="fen_load">Load FEN</string>
+    <string name="fen_copied">Copied</string>
     <string name="fen_hint">Paste a FEN string</string>
     <string name="fen_load_confirm">Load</string>
     <string name="cancel">Cancel</string>
@@ -51,6 +58,7 @@
     <string name="piece_rook">rook</string>
     <string name="piece_queen">queen</string>
     <string name="piece_king">king</string>
+    <string name="square_legal_move">Legal move</string>
     <string name="square_empty">%1$s, empty</string>
     <string name="square_occupied">%1$s, %2$s %3$s</string>
 
@@ -61,6 +69,10 @@
     <string name="engine_analyzing">%1$s analysing</string>
     <string name="engine_failed">Failed: %1$s</string>
     <string name="engine_explanation">This build has no chess engine, so it shows no evaluations or best moves. Native Stockfish integration is planned.</string>
+    <string name="eval_score">Score</string>
+    <string name="eval_depth">Depth</string>
+    <string name="eval_best_move">Best move</string>
+    <string name="eval_unavailable">%1: not available</string>
     <string name="analysis_start">Start analysis</string>
     <string name="analysis_lines">Engine lines</string>
     <string name="analysis_no_lines">No lines. Results appear here only when a real engine produces them.</string>

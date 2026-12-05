@@ -14,6 +14,8 @@ shows no evaluations, best moves or mate detection.
 - Move list in algebraic notation, undo, reset and board flip
 - FEN import (validated) and copy
 - Dark, light and system themes; board display settings are saved
+- Animated piece movement
+- Portrait and landscape layouts, with a side navigation rail in landscape
 - Home, Chessboard, Analysis, History and Settings screens
 
 ## Not implemented yet
@@ -28,6 +30,9 @@ Open the [Actions tab](https://github.com/kaeldev55/NexChess/actions/workflows/a
 select a successful run and download `nexchess-debug-apk` under **Artifacts** (sign-in
 required). Unzip it and install the APK on Android 10 (API 29) or newer. Each CI run signs
 with its own debug key, so uninstall an older build before installing a newer one.
+
+Each run also uploads `ui-screenshots`: the main screens rendered on the JVM with
+Robolectric at several sizes. They help review layout but do not replace a device test.
 
 ## Build locally
 

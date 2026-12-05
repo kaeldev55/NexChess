@@ -47,6 +47,14 @@ jobs:
         run: ./gradlew :domain:test :app:testDebugUnitTest :app:lintDebug --continue --stacktrace 2>&1 | tee -a build.log
         shell: bash
 
+      - name: Upload UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: ui-screenshots
+          path: app/build/outputs/ui-screenshots/
+          if-no-files-found: warn
+
       - name: Summarise failure
         if: failure()
         shell: bash
