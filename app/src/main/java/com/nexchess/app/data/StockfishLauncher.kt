@@ -18,14 +18,17 @@ private const val ASSET_DIRECTORY = "stockfish"
  */
 class StockfishLauncher(private val context: Context) : EngineLauncher {
 
-    private val libraryDirectory get() = File(context.applicationInfo.nativeLibraryDir)
+    /** Null where Android provides no native directory, such as in JVM tests. */
+    private val libraryDirectory: File?
+        get() = context.applicationInfo.nativeLibraryDir?.let(::File)
 
     private val networkName: String? by lazy {
         context.assets.list(ASSET_DIRECTORY)?.firstOrNull { it.endsWith(".nnue") }
     }
 
     override val isInstalled: Boolean
-        get() = File(libraryDirectory, "libstockfish.so").isFile && networkName != null
+        get() = libraryDirectory?.let { File(it, "libstockfish.so").isFile } == true &&
+            networkName != null
 
     override suspend fun launch(): LaunchedEngine = withContext(Dispatchers.IO) {
         val network = installNetwork()
@@ -40,11 +43,12 @@ class StockfishLauncher(private val context: Context) : EngineLauncher {
 
     /** The faster dot product build, where both the APK and the CPU offer it. */
     private fun executable(): File {
-        val dotProduct = File(libraryDirectory, "libstockfish-dotprod.so")
+        val directory = libraryDirectory ?: throw IOException("No native library directory")
+        val dotProduct = File(directory, "libstockfish-dotprod.so")
         val supported = dotProduct.isFile && runCatching {
             File("/proc/cpuinfo").useLines { lines -> lines.any { "asimddp" in it } }
         }.getOrDefault(false)
-        return if (supported) dotProduct else File(libraryDirectory, "libstockfish.so")
+        return if (supported) dotProduct else File(directory, "libstockfish.so")
     }
 
     /**
