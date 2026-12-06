@@ -78,11 +78,11 @@ jobs:
           if-no-files-found: error
 
       # The same APK again, uploaded as-is: the download is the .apk itself, with no
-      # ZIP to extract. Use this one on a phone whose file manager cannot unzip the other.
+      # ZIP to extract (GitHub names it after the file: app-debug.apk). Use this one on a
+      # phone whose file manager cannot unzip the other.
       - name: Upload debug APK without zipping
         uses: actions/upload-artifact@v7
         with:
-          name: nexchess-debug-apk-direct
           path: app/build/outputs/apk/debug/app-debug.apk
           archive: false
           if-no-files-found: error
@@ -158,7 +158,7 @@ jobs:
         run: scripts/verify-artifact.sh nexchess-debug-apk "${{ needs.build.outputs.apk_sha256 }}" "${{ needs.build.outputs.apk_size }}"
       - name: Verify the direct (non-zipped) APK
         shell: bash
-        run: scripts/verify-direct.sh nexchess-debug-apk-direct "${{ needs.build.outputs.apk_sha256 }}" "${{ needs.build.outputs.apk_size }}"
+        run: scripts/verify-direct.sh app-debug.apk "${{ needs.build.outputs.apk_sha256 }}" "${{ needs.build.outputs.apk_size }}"
 
   device:
     name: Engine on Android ${{ matrix.api }} emulator
