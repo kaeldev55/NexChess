@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.nexchess.domain.settings.AnalysisLimits
+import com.nexchess.domain.settings.FloatingSettings
 import com.nexchess.domain.settings.SettingsRepository
 import com.nexchess.domain.settings.ThemeMode
 import com.nexchess.domain.settings.UserSettings
@@ -39,6 +40,12 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
                     multiPv = preferences[MULTI_PV] ?: defaults.analysis.multiPv,
                     moveTimeSeconds = preferences[MOVE_TIME] ?: defaults.analysis.moveTimeSeconds,
                 ).coerced(),
+                floating = FloatingSettings(
+                    showAlternativeArrows = preferences[ALT_ARROWS]
+                        ?: defaults.floating.showAlternativeArrows,
+                    expandedByDefault = preferences[FLOATING_EXPANDED]
+                        ?: defaults.floating.expandedByDefault,
+                ),
             )
         }
 
@@ -67,11 +74,21 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
         }
     }
 
+    override suspend fun setShowAlternativeArrows(show: Boolean) {
+        context.settingsStore.edit { it[ALT_ARROWS] = show }
+    }
+
+    override suspend fun setFloatingExpandedByDefault(expanded: Boolean) {
+        context.settingsStore.edit { it[FLOATING_EXPANDED] = expanded }
+    }
+
     private companion object {
         val THEME = stringPreferencesKey("theme_mode")
         val COORDINATES = booleanPreferencesKey("show_coordinates")
         val LEGAL_MOVES = booleanPreferencesKey("show_legal_moves")
         val ENGINE_ARROWS = booleanPreferencesKey("show_engine_arrows")
+        val ALT_ARROWS = booleanPreferencesKey("show_alternative_arrows")
+        val FLOATING_EXPANDED = booleanPreferencesKey("floating_expanded_default")
         val DEPTH = intPreferencesKey("analysis_depth")
         val MULTI_PV = intPreferencesKey("analysis_multi_pv")
         val MOVE_TIME = intPreferencesKey("analysis_move_time_seconds")

@@ -32,11 +32,11 @@ import com.nexchess.app.ui.components.Dot
 import com.nexchess.app.ui.components.FenPanel
 import com.nexchess.app.ui.components.Panel
 import com.nexchess.app.ui.components.StatusChip
-import com.nexchess.app.ui.components.analysisArrows
 import com.nexchess.app.ui.components.engineStatusText
 import com.nexchess.app.ui.components.statusText
 import com.nexchess.app.ui.theme.NotationStyle
 import com.nexchess.domain.analysis.AnalysisLine
+import com.nexchess.domain.analysis.analysisArrows
 import com.nexchess.domain.analysis.AnalysisState
 import com.nexchess.domain.chess.Fen
 import com.nexchess.domain.chess.Game
@@ -67,7 +67,11 @@ fun AnalysisRoute() {
                 position = game.position,
                 modifier = modifier,
                 highlighted = best?.let { setOf(it.from, it.to) }.orEmpty(),
-                arrows = if (settings.showEngineArrows) analysisArrows(analysis) else emptyList(),
+                arrows = if (settings.showEngineArrows) {
+                    analysisArrows(analysis, settings.floating.showAlternativeArrows)
+                } else {
+                    emptyList()
+                },
             )
         },
     ) {
@@ -82,6 +86,10 @@ fun AnalysisRoute() {
         EvaluationRow(analysis, game.position.sideToMove)
         LinesPanel(analysis, game, settings.analysis.multiPv)
         FenPanel(fen = Fen.format(game.position))
+        PositionInputPanel(
+            currentFen = viewModel::currentFen,
+            onSubmit = viewModel::submitFen,
+        )
     }
 }
 

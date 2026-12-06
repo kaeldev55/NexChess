@@ -10,6 +10,13 @@ data class UserSettings(
     val showLegalMoves: Boolean = true,
     val showEngineArrows: Boolean = true,
     val analysis: AnalysisLimits = AnalysisLimits(),
+    val floating: FloatingSettings = FloatingSettings(),
+)
+
+/** Options of the floating analysis window. Arrows on/off is [UserSettings.showEngineArrows]. */
+data class FloatingSettings(
+    val showAlternativeArrows: Boolean = true,
+    val expandedByDefault: Boolean = false,
 )
 
 /**
@@ -47,4 +54,8 @@ interface SettingsRepository {
     suspend fun setShowEngineArrows(show: Boolean)
 
     suspend fun setAnalysisLimits(limits: AnalysisLimits)
+
+    suspend fun setShowAlternativeArrows(show: Boolean)
+
+    suspend fun setFloatingExpandedByDefault(expanded: Boolean)
 }

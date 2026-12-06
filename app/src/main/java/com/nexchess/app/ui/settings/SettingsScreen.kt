@@ -36,15 +36,15 @@ import com.nexchess.app.ui.components.Panel
 import com.nexchess.app.ui.components.ScreenColumn
 import com.nexchess.app.ui.components.StatusChip
 import com.nexchess.app.ui.components.engineStatusText
+import com.nexchess.app.ui.floating.FloatingSettingsPanel
 import com.nexchess.domain.engine.EngineStatus
-import com.nexchess.domain.overlay.FloatingWindowState
 import com.nexchess.domain.settings.AnalysisLimits
 import com.nexchess.domain.settings.ThemeMode
 
 @Composable
 fun SettingsRoute() {
     val viewModel = containerViewModel {
-        SettingsViewModel(it.settingsRepository, it.chessEngine, it.floatingWindowController)
+        SettingsViewModel(it.settingsRepository, it.chessEngine)
     }
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val engineStatus by viewModel.engineStatus.collectAsStateWithLifecycle()
@@ -145,26 +145,7 @@ fun SettingsRoute() {
                 onCheckedChange = viewModel::setShowEngineArrows,
             )
         }
-        Panel(title = stringResource(R.string.settings_features)) {
-            InfoRow(label = stringResource(R.string.settings_floating)) {
-                StatusChip(
-                    text = stringResource(
-                        when (viewModel.floatingWindowState) {
-                            FloatingWindowState.NOT_IMPLEMENTED -> R.string.not_available
-                            FloatingWindowState.PERMISSION_REQUIRED -> R.string.permission_required
-                            FloatingWindowState.HIDDEN -> R.string.hidden
-                            FloatingWindowState.VISIBLE -> R.string.visible
-                        },
-                    ),
-                    active = viewModel.floatingWindowState == FloatingWindowState.VISIBLE,
-                )
-            }
-            Text(
-                stringResource(R.string.settings_floating_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        FloatingSettingsPanel()
         Panel(title = stringResource(R.string.settings_about)) {
             InfoRow(label = stringResource(R.string.app_name)) {
                 Text(

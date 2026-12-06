@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Phase 0 requests no permissions. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        Floating analysis window. Requested only after the user turns the feature on:
+        SYSTEM_ALERT_WINDOW is granted in system settings and draws the window over
+        other apps; the foreground-service permissions keep it alive with a visible
+        notification; POST_NOTIFICATIONS lets that notification show on Android 13+.
+        NexChess never reads other apps or the screen.
+    -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".NexChessApplication"
@@ -18,5 +29,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".floating.FloatingAnalysisService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Floating chess analysis window drawn over other apps, started and stopped by the user" />
+        </service>
     </application>
 </manifest>

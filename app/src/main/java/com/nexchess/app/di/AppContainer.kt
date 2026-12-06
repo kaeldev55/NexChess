@@ -4,11 +4,13 @@ import android.content.Context
 import com.nexchess.app.data.DataStoreSettingsRepository
 import com.nexchess.app.data.EmptyHistoryRepository
 import com.nexchess.app.data.StockfishLauncher
-import com.nexchess.app.data.UnimplementedFloatingWindowController
+import com.nexchess.app.floating.AndroidOverlayPermission
+import com.nexchess.app.floating.AndroidOverlayServiceLauncher
 import com.nexchess.domain.analysis.AnalysisController
 import com.nexchess.domain.engine.ChessEngine
 import com.nexchess.domain.history.HistoryRepository
 import com.nexchess.domain.overlay.FloatingWindowController
+import com.nexchess.domain.overlay.FloatingWindowCoordinator
 import com.nexchess.domain.position.InMemoryPositionRepository
 import com.nexchess.domain.position.PositionRepository
 import com.nexchess.domain.settings.SettingsRepository
@@ -43,5 +45,11 @@ class AppContainer(context: Context) {
         settings = settingsRepository,
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
     )
-    val floatingWindowController: FloatingWindowController = UnimplementedFloatingWindowController()
+
+    /** Starts the overlay service only on an explicit request, and only with the permission. */
+    val floatingWindowController: FloatingWindowController = FloatingWindowCoordinator(
+        permission = AndroidOverlayPermission(context.applicationContext),
+        launcher = AndroidOverlayServiceLauncher(context.applicationContext),
+        releaseAnalysis = { analysisController.release() },
+    )
 }

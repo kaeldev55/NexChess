@@ -20,11 +20,23 @@ A native Android chess analysis application, built with Kotlin and Jetpack Compo
 - Offline Stockfish 19 analysis: best move, evaluation, depth, mate scores,
   Multi-PV lines and arrows on the board, following the position as it changes
 - Settings for depth, number of lines and thinking time
+- Floating analysis window (Settings, "Floating analysis"): a compact or expanded window
+  over other apps showing the engine's best move, evaluation, depth and forced-mate
+  information, with green best-move and yellow alternative arrows on an expanded board.
+  It analyses only the NexChess board or a FEN you type on the Analysis screen. It does
+  not read the screen or other apps, and never starts by itself.
+
+### Permissions
+
+Requested only when you turn Floating analysis on: `SYSTEM_ALERT_WINDOW` (display over
+other apps, granted in system settings after an explanation), `FOREGROUND_SERVICE` and
+`FOREGROUND_SERVICE_SPECIAL_USE` (the window runs as a foreground service with a
+notification offering Open and Stop) and `POST_NOTIFICATIONS` (Android 13+, so that
+notification is visible). The app has no internet permission.
 
 ## Not implemented yet
 
-Safe move evaluation, threat detection, saved history, screenshot import and the
-floating window. The current game is held in memory and is lost when Android ends
+Safe move evaluation, threat detection, saved history and screenshot import. The current game is held in memory and is lost when Android ends
 the app process.
 
 ## Install and try the engine
@@ -73,7 +85,7 @@ domain/                       Pure Kotlin (JVM)
   engine/                     ChessEngine contract and analysis models
   analysis/                   AnalysisController: search follows the board
   history/                    HistoryRepository contract
-  overlay/                    FloatingWindowController contract
+  overlay/                    floating window controller, placement and layout
   settings/                   User settings contract
 engine/                       Pure Kotlin (JVM): UCI parsing and process lifecycle
 app/                          Android application
@@ -103,9 +115,6 @@ app leaves the foreground. Threads are half the CPU cores, at most four.
 ## Extension points
 
 **History.** Implement `HistoryRepository` with Room and add save operations to the contract.
-
-**Floating window.** Implement `FloatingWindowController` with a service that owns the
-overlay window and its permission. The app declares no permissions.
 
 ## Fair play
 

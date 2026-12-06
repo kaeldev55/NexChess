@@ -34,6 +34,8 @@ private class MemorySettings(limits: AnalysisLimits) : SettingsRepository {
     override suspend fun setAnalysisLimits(limits: AnalysisLimits) {
         settings.update { it.copy(analysis = limits) }
     }
+    override suspend fun setShowAlternativeArrows(show: Boolean) = Unit
+    override suspend fun setFloatingExpandedByDefault(expanded: Boolean) = Unit
 }
 
 class AnalysisControllerTest {

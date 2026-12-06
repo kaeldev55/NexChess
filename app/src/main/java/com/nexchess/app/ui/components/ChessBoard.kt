@@ -45,6 +45,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.nexchess.app.R
 import com.nexchess.app.ui.theme.LocalBoardColors
+import com.nexchess.domain.analysis.BoardArrow
+import com.nexchess.domain.analysis.BoardGeometry
 import com.nexchess.domain.chess.Piece
 import com.nexchess.domain.chess.PieceMotions
 import com.nexchess.domain.chess.Position
@@ -124,8 +126,8 @@ fun ChessBoard(
 
             // Pieces live above the squares so they can slide across them. They take
             // no input, so taps reach the square underneath.
-            fun column(square: Square) = if (flipped) 7 - square.file else square.file
-            fun row(square: Square) = if (flipped) square.rank else 7 - square.rank
+            fun column(square: Square) = BoardGeometry.column(square, flipped)
+            fun row(square: Square) = BoardGeometry.row(square, flipped)
 
             for (square in Square.all) {
                 val piece = position[square] ?: continue

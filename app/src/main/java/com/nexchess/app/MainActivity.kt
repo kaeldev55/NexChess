@@ -43,12 +43,26 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        (application as NexChessApplication).container.floatingWindowController.setAppVisible(true)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // The user may have just granted or revoked the overlay permission in settings.
+        (application as NexChessApplication).container.floatingWindowController.refreshPermission()
+    }
+
     override fun onStop() {
         super.onStop()
         // No searching in the background: it would drain the battery, and the
-        // engine's memory is better returned to the system.
+        // engine's memory is better returned to the system. The coordinator keeps
+        // the engine while the floating window is open, because that is what the
+        // user asked for, and releases it once the window closes.
         if (!isChangingConfigurations) {
-            (application as NexChessApplication).container.analysisController.release()
+            (application as NexChessApplication).container.floatingWindowController
+                .setAppVisible(false)
         }
     }
 }

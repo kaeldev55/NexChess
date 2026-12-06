@@ -41,10 +41,10 @@ import com.nexchess.app.ui.components.FenPanel
 import com.nexchess.app.ui.components.InfoRow
 import com.nexchess.app.ui.components.Panel
 import com.nexchess.app.ui.components.PieceArt
-import com.nexchess.app.ui.components.analysisArrows
 import com.nexchess.app.ui.components.labelRes
 import com.nexchess.app.ui.components.statusText
 import com.nexchess.app.ui.theme.NotationStyle
+import com.nexchess.domain.analysis.analysisArrows
 import com.nexchess.domain.analysis.AnalysisState
 import com.nexchess.domain.chess.Fen
 import com.nexchess.domain.chess.Game
@@ -79,7 +79,7 @@ fun BoardRoute() {
                 highlighted = game.lastMove?.let { setOf(it.from, it.to) }.orEmpty(),
                 checked = state.checkedSquare,
                 arrows = if (state.settings.showEngineArrows) {
-                    analysisArrows(analysis)
+                    analysisArrows(analysis, state.settings.floating.showAlternativeArrows)
                 } else {
                     emptyList()
                 },
