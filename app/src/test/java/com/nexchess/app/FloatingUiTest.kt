@@ -82,7 +82,7 @@ class FloatingUiTest {
         compose.onNodeWithTag("floating-best").assertTextEquals("e4")
         compose.onNodeWithTag("floating-eval").assertTextEquals("+0.35")
         compose.onNodeWithTag("floating-depth").assertTextEquals("14")
-        compose.onNodeWithText("Equal position").assertIsDisplayed()
+        compose.onNodeWithText("White advantage").assertIsDisplayed()
     }
 
     @Test
