@@ -18,6 +18,9 @@ jobs:
     name: Build debug APK
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    outputs:
+      apk_sha256: ${{ steps.apk.outputs.sha256 }}
+      apk_size: ${{ steps.apk.outputs.size }}
 
     steps:
       - name: Check out
@@ -56,6 +59,16 @@ jobs:
             grep -q "$entry" apk.txt || { echo "::error::APK is missing $entry"; exit 1; }
           done
           echo "::notice title=APK::$(du -h "$apk" | cut -f1), contains Stockfish for 3 ABIs and the network"
+
+      - name: Record APK checksum
+        id: apk
+        shell: bash
+        run: |
+          apk=$(ls app/build/outputs/apk/debug/*.apk)
+          test "$(ls app/build/outputs/apk/debug/*.apk | wc -l)" = 1
+          unzip -tq "$apk"
+          echo "sha256=$(sha256sum "$apk" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "size=$(stat -c %s "$apk")" >> "$GITHUB_OUTPUT"
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v6
@@ -115,6 +128,24 @@ jobs:
           name: ui-screenshots
           path: app/build/outputs/ui-screenshots/
           if-no-files-found: warn
+
+  # Downloads the artifact exactly as a user does and tests the archive and the APK in it.
+  verify-artifact:
+    name: Verify downloaded APK artifact
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v6
+      - name: Verify the zip and the APK
+        shell: bash
+        run: scripts/verify-artifact.sh nexchess-debug-apk "${{ needs.build.outputs.apk_sha256 }}" "${{ needs.build.outputs.apk_size }}"
 
   device:
     name: Engine on Android ${{ matrix.api }} emulator
